@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTU Activity Points Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .form-section {
+            flex: 1;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .progress-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .total-points {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .total-points-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .requirement-status {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            font-size: 0.9em;
+        }
+
+        .requirement-status div {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+            font-weight: bold;
+            color: white;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-badge.completed {
+            background: #4caf50;
+        }
+
+        .status-badge.pending {
+            background: #ff9800;
+        }
+
+        .group-progress {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .group-progress-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            padding: 8px 12px;
+            font-size: 0.9em;
+        }
+
+        .btn-secondary:hover {
+            background: #eee;
+        }
+
+        .activities-list {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .activities-list h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .activity-item {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .activity-meta {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .activity-points {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 0 20px;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .activity-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .activity-points {
+                margin: 10px 0;
+                margin-left: 0;
+            }
+        }
+
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .alert {
+            background: #ff6b6b;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 KTU Activity Points Calculator</h1>
+            <p>Track your co-curricular and extra-curricular achievements</p>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <div class="success-message" id="successMessage">✓ Activity added successfully!</div>
+                <div class="alert" id="alertMessage"></div>
+
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('group1')">Group I: Sports & Arts</button>
+                    <button class="tab-button" onclick="switchTab('group2')">Group II: Technical & Leadership</button>
+                    <button class="tab-button" onclick="switchTab('group3')">Group III: Innovation & Research</button>
+                </div>
+
+                <!-- GROUP I -->
+                <div id="group1" class="tab-content active">
+                    <h2 style="margin-bottom: 20px; color: #333;">Group I: Sports, Arts & Cultural Activities</h2>
+                    
+                    <div class="form-group">
+                        <label>Activity Type</label>
+                        <select id="group1Activity" onchange="updateGroup1Form()">
+                            <option value="">Select an activity...</option>
+                            <option value="sports_participation">Sports/Games/Arts - Participation</option>
+                            <option value="sports_winner_single">Sports/Games/Arts - Winner (Single Event)</option>
+                            <option value="sports_winner_group">Sports/Games/Arts - Winner (Group Event)</option>
+                            <option value="magazine">Publication in College Magazine</option>
+                            <option value="license">Four-wheeler License</option>
+                            <option value="community_service_2days">Community Service (2 Days)</option>
+                            <option value="community_service_week">Community Service (Up to 1 Week)</option>
+                            <option value="blood_donation">Blood Donation</option>
+                            <option value="thrive">THRIVE Project (5+ days/semester)</option>
+                            <option value="tree_planting">Tree Planting</option>
+                            <option value="nss_volunteer">NSS Volunteer (2 years)</option>
+                            <option value="nss_camp">NSS Leadership Camp (100 hours)</option>
+                            <option value="nss_state_winner">NSS State Competition Winner</option>
+                            <option value="nss_special_service">NSS Special Service Certificate</option>
+                            <option value="nss_state_awards">State/National Awards</option>
+                            <option value="nss_approved_camps">Approved National Camps</option>
+                            <option value="nss_volunteer_service">NSS Volunteer Service (50 hours)</option>
+                            <option value="republic_day_camp">Republic/Independence Day Camp</option>
+                            <option value="ncc_certificate">NCC Certificate</option>
+                            <option value="first_aid">First Aid/CPR Training</option>
+                            <option value="swimming">Basic Swimming Certificate</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="eventLevelGroup" style="display: none;">
+                        <label>Event Level</label>
+                        <select id="eventLevel">
+                            <option value="">Select level...</option>
+                            <option value="college">College Level</option>
+                            <option value="zonal">Zonal Level</option>
+                            <option value="state">State Level</option>
+                            <option value="national">National Level</option>
+                            <option value="international">International Level</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date of Achievement</label>
+                        <input type="date" id="group1Date" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Certificate/Evidence</label>
+                        <input type="text" id="group1Evidence" placeholder="Certificate name or ID" />
+                    </div>
+
+                    <button class="btn btn-primary" onclick="addActivity('group1')">Add Activity</button>
+                </div>
+
+                <!-- GROUP II -->
+                <div id="group2" class="tab-content">
+                    <h2 style="margin-bottom: 20px; color: #333;">Group II: Technical Events & Leadership</h2>
+                    
+                    <div class="form-group">
+                        <label>Activity Type</label>
+                        <select id="group2Activity" onchange="updateGroup2Form()">
+                            <option value="">Select an activity...</option>
+                            <option value="techfest_participation">Tech-Fest Participation</option>
+                            <option value="techfest_winner">Tech-Fest Winner</option>
+                            <option value="tech_competition_participation">Technical Competition - Participation</option>
+                            <option value="tech_competition_winner">Technical Competition - Winner</option>
+                            <option value="conference">Conference/Seminar/Workshop</option>
+                            <option value="poster_presentation">Poster Presentation</option>
+                            <option value="paper_presentation_ktu">Paper Presentation (KTU)</option>
+                            <option value="paper_presentation_ktu_winner">Paper Presentation Winner (KTU)</option>
+                            <option value="paper_presentation_top100">Paper Presentation (Top 100 Institutions)</option>
+                            <option value="paper_presentation_top100_winner">Paper Presentation Winner (Top 100)</option>
+                            <option value="professional_society_member">Professional Society Member (2+ years)</option>
+                            <option value="college_union_member">College Union Member</option>
+                            <option value="dept_student_assoc">Department Student Association</option>
+                            <option value="class_representative">Class Representative</option>
+                            <option value="industrial_visit_coordinator">Industrial Visit Coordinator</option>
+                            <option value="placement_cell">Placement Cell Member</option>
+                            <option value="iedc_cell">IEDC Cell Member</option>
+                            <option value="yip_young_innovators">Young Innovators Programme</option>
+                            <option value="stride_program">STRIDE Program</option>
+                            <option value="magazine_editorial">College Magazine Editorial Board</option>
+                            <option value="hobby_club">Hobby Club Member</option>
+                            <option value="foss_activities">FOSS Activities</option>
+                            <option value="short_term_internship">Short-Term Internship (2+ weeks)</option>
+                            <option value="english_proficiency">English Proficiency Certification</option>
+                            <option value="aptitude_certification">Aptitude Proficiency Certification</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="eventLevelGroup2" style="display: none;">
+                        <label>Event Level</label>
+                        <select id="eventLevel2">
+                            <option value="">Select level...</option>
+                            <option value="college">College Level</option>
+                            <option value="zonal">Zonal Level</option>
+                            <option value="state">State Level</option>
+                            <option value="national">National Level</option>
+                            <option value="international">International Level</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="certificationScoreGroup" style="display: none;">
+                        <label>Score/Score Range</label>
+                        <select id="certificationScore">
+                            <option value="">Select...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date of Achievement</label>
+                        <input type="date" id="group2Date" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Certificate/Evidence</label>
+                        <input type="text" id="group2Evidence" placeholder="Certificate name or ID" />
+                    </div>
+
+                    <button class="btn btn-primary" onclick="addActivity('group2')">Add Activity</button>
+                </div>
+
+                <!-- GROUP III -->
+                <div id="group3" class="tab-content">
+                    <h2 style="margin-bottom: 20px; color: #333;">Group III: Innovation & Research</h2>
+                    
+                    <div class="form-group">
+                        <label>Activity Type</label>
+                        <select id="group3Activity" onchange="updateGroup3Form()">
+                            <option value="">Select an activity...</option>
+                            <option value="industrial_visit_report">Industrial Visit Report (4+ industries)</option>
+                            <option value="best_project">Best Mini/Project/Seminar</option>
+                            <option value="long_term_internship">Long-Term Internship (3.5 months)</option>
+                            <option value="leap_bootcamp">LEAP Bootcamp</option>
+                            <option value="yip_idea">YIP - Idea Submitted</option>
+                            <option value="yip_winner">YIP - Winner</option>
+                            <option value="stride_idea">STRIDE - Idea Submitted</option>
+                            <option value="stride_winner">STRIDE - Winner</option>
+                            <option value="gdc_ai_internship">GDC AI Internship Program</option>
+                            <option value="icfoss_solution">ICFOSS FOSS-based Solution</option>
+                            <option value="startup">Start-up Company (Registered)</option>
+                            <option value="patent_filed">Patent - Filed</option>
+                            <option value="patent_published">Patent - Published</option>
+                            <option value="patent_granted">Patent - Granted</option>
+                            <option value="patent_licensed">Patent - Licensed</option>
+                            <option value="prototype">Prototype Development & Testing</option>
+                            <option value="innovation_adopted">Innovation Adopted by Industry</option>
+                            <option value="venture_capital">Venture Capital/Angel Funding</option>
+                            <option value="societal_innovation">Societal Innovation</option>
+                            <option value="research_publication">Research Publication</option>
+                            <option value="national_hackathon">National Hackathon</option>
+                            <option value="international_hackathon">International Hackathon</option>
+                            <option value="skilling_certificate">Skilling Certificate (Approved)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="prizePositionGroup" style="display: none;">
+                        <label>Prize Position</label>
+                        <select id="prizePosition">
+                            <option value="">Select...</option>
+                            <option value="1st">1st Prize</option>
+                            <option value="2nd">2nd Prize</option>
+                            <option value="3rd">3rd Prize</option>
+                            <option value="participation">Participation</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="publicationTypeGroup" style="display: none;">
+                        <label>Publication Type</label>
+                        <select id="publicationType">
+                            <option value="">Select...</option>
+                            <option value="q1q2">SCI/SCIE/Scopus Q1-Q2</option>
+                            <option value="q3q4">SCI/SCIE/Scopus Q3-Q4</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date of Achievement</label>
+                        <input type="date" id="group3Date" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Certificate/Evidence</label>
+                        <input type="text" id="group3Evidence" placeholder="Certificate name or ID" />
+                    </div>
+
+                    <button class="btn btn-primary" onclick="addActivity('group3')">Add Activity</button>
+                </div>
+
+                <!-- Activities List -->
+                <div class="activities-list">
+                    <h3>Your Activities</h3>
+                    <div id="activitiesList" class="empty-message">No activities added yet.</div>
+                </div>
+            </div>
+
+            <!-- Sidebar with Progress -->
+            <div class="sidebar">
+                <div class="progress-card">
+                    <h3>Your Progress</h3>
+                    <div class="total-points"><span id="totalPoints">0</span></div>
+                    <div class="total-points-label">Total Points (out of 120)</div>
+                    
+                    <div class="requirement-status">
+                        <div>
+                            <span class="status-badge completed" id="statusBadge1">✓</span>
+                            <span id="minRequirementText">Minimum 120 points required</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.3);">
+                        <div class="group-progress">
+                            <div class="group-progress-title">Group I</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="group1Fill" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-text"><span id="group1Points">0</span> / 40 points</div>
+                        </div>
+
+                        <div class="group-progress">
+                            <div class="group-progress-title">Group II</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="group2Fill" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-text"><span id="group2Points">0</span> / 40 points</div>
+                        </div>
+
+                        <div class="group-progress">
+                            <div class="group-progress-title">Group III</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="group3Fill" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-text"><span id="group3Points">0</span> / 40 points</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="clearAllData()" style="width: 100%;">Clear All Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
